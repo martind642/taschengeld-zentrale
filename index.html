@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16a34a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Taschengeld">
+<title>Taschengeld-Zentrale</title>
+<script src="config.js"></script>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="Aufgaben erledigen, Taschengeld sammeln, Sparziele erreichen.">
+<style>
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--r:18px;--r-sm:12px;
+--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#475569;--line:#e2e8f0;--brand:#15803d;--brand-soft:#dcfce7;--danger:#b91c1c;--info:#1d4ed8;--info-soft:#dbeafe;
+--kid:#15803d;--kid-soft:#dcfce7;--shadow:0 1px 2px rgba(15,23,42,.06),0 6px 20px rgba(15,23,42,.06);--focus:0 0 0 3px #fff,0 0 0 6px #2563eb;
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:clamp(16px,0.9rem + .25vw,18px);color:var(--text);background:var(--bg);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--text:#f1f5f9;--muted:#a3b1c6;--line:#24314a;--brand:#4ade80;--brand-soft:#123524;--danger:#f87171;--info:#93c5fd;--info-soft:#172a4a;--shadow:none;--focus:0 0 0 3px #0b1220,0 0 0 6px #93c5fd}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:none;box-shadow:var(--focus)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.shell{display:grid;gap:var(--s4);padding:var(--s4);padding-bottom:calc(88px + env(safe-area-inset-bottom));max-width:1200px;margin:0 auto}
+.side{display:grid;gap:var(--s3);align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:var(--s2);font-weight:800;color:var(--brand);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+.kids{display:flex;gap:var(--s2);flex-wrap:wrap}
+.kid{display:flex;align-items:center;gap:var(--s2);min-height:48px;padding:var(--s1) var(--s3) var(--s1) var(--s1);border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.kid[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:800;flex:none}
+.balance{background:var(--kid-soft);border-color:transparent;text-align:center}
+.balance .amt{font-size:clamp(2.2rem,1.6rem + 2vw,3.2rem);font-weight:900;color:var(--kid);font-variant-numeric:tabular-nums;line-height:1.1}
+.meta{color:var(--muted);font-size:.9rem}
+.forecast{background:var(--info-soft);color:var(--info);border-color:transparent;font-weight:600;font-size:.95rem}
+h1{font-size:clamp(1.4rem,1.1rem + 1vw,2rem);margin:0 0 var(--s3)}h2{font-size:1.1rem;margin:var(--s5) 0 var(--s3)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:1px solid var(--line);padding:var(--s1) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tab{min-height:56px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.72rem;font-weight:700;color:var(--muted);cursor:pointer;border-radius:var(--r-sm)}
+.tab .ic{font-size:1.35rem;line-height:1}.tab{position:relative}
+.cnt{position:absolute;top:4px;left:calc(50% + 6px);min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#dc2626;color:#fff;font-size:.72rem;font-weight:800;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--card)}.cnt[hidden]{display:none}.tab[aria-selected=true]{color:var(--brand)}
+.grid{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.task{min-height:110px;text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:var(--s1);font-weight:800;border:1px solid var(--line);width:100%}
+.task .meta{font-weight:600}
+.list{display:grid;gap:var(--s2)}
+.row{display:flex;align-items:center;gap:var(--s3);justify-content:space-between}
+.pill{font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--line)}
+.pill.ok{background:var(--brand-soft);color:var(--brand)}.pill.wait{background:var(--info-soft);color:var(--info)}
+.btn{min-height:48px;border:0;border-radius:var(--r-sm);padding:0 var(--s3);white-space:nowrap;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){.btn{color:#052e16}}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line)}.btn.danger{background:var(--danger);color:#fff}.btn.block{width:100%}
+.field{display:grid;gap:var(--s1);margin-bottom:var(--s3);font-weight:600;font-size:.9rem}
+.field input,.field select{width:100%;min-width:0;min-height:48px;padding:0 var(--s3);border-radius:var(--r-sm);border:2px solid var(--line);background:var(--card);font-weight:400;font-size:1rem}
+.ring{--p:0;width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--kid) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.ring span{width:54px;height:54px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:.9rem}
+.panel[hidden]{display:none}.panel{animation:in .22s ease}
+.skel{border-radius:var(--r);background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:sh 1.2s infinite;min-height:72px}
+.pg{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);max-width:320px;margin:var(--s3) auto}
+.keypad button{min-height:60px;font-size:1.4rem;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.dots{display:flex;gap:var(--s3);justify-content:center;min-height:20px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted)}.dots i.on{background:var(--text);border-color:var(--text)}
+.sheet-bg{position:fixed;inset:0;background:rgba(2,6,23,.5);display:flex;align-items:flex-end;justify-content:center;z-index:100}
+.sheet-bg[hidden]{display:none}
+.offline{display:flex;gap:var(--s2);align-items:center;background:var(--info-soft);color:var(--info);border-radius:var(--r-sm);padding:var(--s2) var(--s3);font-weight:600;font-size:.9rem}
+.offline[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:var(--s5) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom));animation:up .25s ease}
+.sheet .row{margin-top:var(--s4)}.sheet .btn{flex:1}
+.qty{display:flex;align-items:center;justify-content:center;gap:var(--s4);margin:var(--s4) 0}.qty output{font-size:2.4rem;font-weight:900;min-width:2ch;text-align:center}
+.qty button{width:56px;height:56px;border-radius:50%;font-size:1.6rem}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:200;display:grid;gap:var(--s2);width:min(92vw,420px)}
+.toast{background:var(--text);color:var(--bg);padding:var(--s3) var(--s4);border-radius:var(--r-sm);font-weight:600;box-shadow:var(--shadow);animation:up .2s ease}
+.empty{text-align:center;padding:var(--s5);color:var(--muted)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}@keyframes up{from{opacity:0;transform:translateY(16px)}}@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.streak{display:inline-flex;align-items:center;gap:var(--s1);margin-top:var(--s2);font-weight:800;color:var(--muted)}
+.fire{display:inline-block;font-size:calc(1rem * var(--f,1));transform-origin:50% 90%;animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{50%{transform:scale(1.08) rotate(-3deg)}}
+.chal{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#78350f;border-color:transparent;margin-bottom:var(--s3)}
+@media (prefers-color-scheme:dark){.chal{background:linear-gradient(135deg,#3b2a06,#4a3508);color:#fde68a}}
+.chal .btn{background:#b45309;color:#fff;margin-top:var(--s2)}
+.today{border-left:6px solid var(--kid)}.tag{font-size:.75rem;font-weight:800;color:var(--kid);text-transform:uppercase;letter-spacing:.04em}
+.taskwrap{position:relative}.taskwrap .task{height:100%}
+.fav{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:1.3rem;cursor:pointer;border-radius:50%;color:#b45309}
+.star{position:absolute;top:8px;left:10px;font-size:.75rem;font-weight:800;color:#b45309}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s2);align-items:end;height:180px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:.75rem;color:var(--muted)}
+.bar i{display:block;width:70%;max-width:56px;min-height:3px;border-radius:8px 8px 3px 3px;background:var(--kid);transition:height .4s ease}
+.bar b{color:var(--text);font-size:.75rem}
+.badge{display:flex;gap:var(--s3);align-items:center}.badge .ic{font-size:2rem}
+.seg{display:flex;gap:var(--s1);margin-left:auto}.seg .btn{min-height:44px}.seg .btn[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.preview{margin:0 0 var(--s3);font-weight:700;color:var(--info);min-height:1.4em}
+.empty .big{font-size:2.4rem;display:block;margin-bottom:var(--s2)}.empty .btn{margin-top:var(--s3)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes spin{from{transform:rotate(-30deg) scale(.4)}}
+/* Tablet: zwei Spalten */
+@media (min-width:768px){.shell{grid-template-columns:minmax(260px,320px) 1fr;padding:var(--s5);padding-bottom:calc(96px + env(safe-area-inset-bottom))}.side{align-self:start}.sheet-bg{align-items:center}.sheet{border-radius:24px}}
+/* Breit: Seitennavigation statt Tab-Leiste */
+@media (min-width:1024px){.shell{padding-bottom:var(--s5);grid-template-columns:300px 1fr}
+nav.tabs{position:static;display:grid;grid-template-columns:1fr;gap:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:var(--s2)}
+.cnt{position:static;margin-left:auto}.tab{flex-direction:row;justify-content:flex-start;gap:var(--s3);padding:0 var(--s3);font-size:1rem;min-height:48px}.tab[aria-selected=true]{background:var(--brand-soft)}
+#toasts{bottom:var(--s5)}}
+@media (min-width:768px) and (min-height:600px){.side{position:sticky;top:var(--s5)}}
+@media (min-width:1024px){#myJobs{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
+@media (min-width:1440px){.shell{max-width:1280px;grid-template-columns:320px 1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <aside class="side" aria-label="Übersicht">
+  <div class="brand"><span aria-hidden="true">🌱</span> Taschengeld-Zentrale</div>
+  <div class="kids" id="kids" role="group" aria-label="Kind auswählen"><div class="skel" style="min-height:48px;width:100%"></div></div>
+  <section class="card balance" aria-live="polite"><div class="amt" id="balance">–</div><div class="meta">Dein Guthaben</div><div class="streak" id="streak"></div></section>
+  <div class="card forecast" id="forecast">🔮 Prognose wird berechnet …</div>
+  <nav class="tabs" role="tablist" aria-label="Bereiche" id="tabs"></nav>
+  <div class="offline" id="offline" role="status" hidden><span aria-hidden="true">📡</span><span id="offlineText">Offline – du siehst den letzten Stand.</span></div>
+  <div class="meta" id="lastUpdate" style="text-align:center"></div>
+ </aside>
+ <main>
+  <h1 id="title">Übersicht</h1>
+  <section class="panel" id="p-home" role="tabpanel"><div id="challenge"></div><div class="list" id="myJobs"></div></section>
+  <section class="panel" id="p-tasks" role="tabpanel" hidden><p class="meta" style="margin-top:0">Tipp: Mit ☆ pinnst du deine Lieblingsaufgaben nach oben.</p><div class="grid" id="tasks"></div></section>
+  <section class="panel" id="p-goals" role="tabpanel" hidden>
+   <form class="card" id="goalForm" style="margin-bottom:var(--s4)">
+    <div class="pg" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+     <label class="field">Wofür sparst du?<input id="goalName" required maxlength="60" autocomplete="off"></label>
+     <label class="field">Zielbetrag in €<input id="goalAmount" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" required autocomplete="off"></label>
+    </div><button class="btn block">Sparziel eintragen</button>
+   </form><div class="pg" id="goals"></div>
+  </section>
+  <section class="panel" id="p-hist" role="tabpanel" hidden>
+   <div class="card" style="margin-bottom:var(--s4)"><h2 style="margin-top:0">Letzte 6 Monate</h2><div class="bars" id="chart"></div></div>
+   <label class="field" style="max-width:280px">Monat<select id="histMonth"></select></label><div class="list" id="history"></div>
+  </section>
+  <section class="panel" id="p-wins" role="tabpanel" hidden>
+   <div class="pg" id="wins"></div>
+   <div class="row" style="justify-content:flex-start;margin-top:var(--s5)"><h2 style="margin:0">Wettbewerb</h2>
+    <div class="seg" role="group" aria-label="Zeitraum"><button class="btn ghost" id="cmpWeek" aria-pressed="true">Woche</button><button class="btn ghost" id="cmpMonth" aria-pressed="false">Monat</button></div></div>
+   <div class="list" id="competition" style="margin-top:var(--s3)"></div>
+  </section>
+  <section class="panel" id="p-parent" role="tabpanel" hidden>
+   <div id="login" class="card" style="max-width:420px;text-align:center">
+    <p style="margin-top:0;font-weight:700">Eltern-PIN eingeben</p>
+    <div class="dots" id="dots" aria-hidden="true"></div><div class="sr" id="pinLive" aria-live="polite"></div>
+    <div class="keypad" id="keypad"></div>
+   </div>
+   <div id="parentPanel" hidden>
+    <div class="row" style="margin-bottom:var(--s3)"><span class="meta">Elternbereich offen</span><button class="btn ghost" id="logout">Abmelden</button></div>
+    <div class="row"><h2>Zum Freigeben</h2><button class="btn" id="approveAll" hidden>Alle freigeben</button></div><div class="pg" id="pending"></div>
+    <div class="pg" style="margin-top:var(--s4)">
+     <form class="card" id="settleForm"><h2 style="margin-top:0">Auszahlen</h2>
+      <label class="field">Kind<select id="settleChild" class="kidSel"></select></label>
+      <label class="field">Betrag in € (leer = alles)<input id="settleAmount" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" autocomplete="off"></label>
+      <label class="field">Nur bis Datum abrechnen (optional)<input id="settleUntil" type="date"></label>
+      <label class="field">Notiz<input id="settleNote" maxlength="80"></label>
+      <p class="preview" id="settlePreview" aria-live="polite"></p>
+      <button class="btn block" id="settleBtn">Guthaben auszahlen</button></form>
+     <form class="card" id="taskForm"><h2 style="margin-top:0">Neue Aufgabe</h2>
+      <label class="field">Aufgabe<input id="taskName" required maxlength="60"></label>
+      <label class="field">Betrag in €<input id="taskAmount" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" required autocomplete="off"></label><button class="btn block">Hinzufügen</button></form>
+     <form class="card" id="bookForm"><h2 style="margin-top:0">Direkt buchen</h2>
+      <label class="field">Kind<select id="bookChild" class="kidSel"></select></label>
+      <label class="field">Betrag in € (minus = Abzug)<input id="bookAmount" inputmode="decimal" pattern="-?[0-9]+([.,][0-9]{1,2})?" required autocomplete="off"></label>
+      <label class="field">Grund<input id="bookDescription" maxlength="80" required></label><button class="btn block">Buchen</button></form>
+     <form class="card" id="pinForm"><h2 style="margin-top:0">PIN ändern</h2>
+      <label class="field">Neue PIN (4–8 Ziffern)<input id="newPin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required autocomplete="new-password"></label><button class="btn block">PIN ändern</button></form>
+    </div>
+   </div>
+  </section>
+ </main>
+</div>
+<div class="sheet-bg" id="sheetBg" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet"></div></div>
+<div class="sheet-bg" id="keyBg" hidden><form class="sheet" role="dialog" aria-modal="true" aria-labelledby="keyTitle" id="keyForm">
+ <h2 id="keyTitle">🔑 App einrichten</h2><p class="meta">Diese App braucht einmalig den App-Schlüssel. Er steht in Apps Script unter Projekteinstellungen → Skripteigenschaften → APP_KEY.</p>
+ <label class="field">App-Schlüssel<input id="keyInput" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+ <button class="btn" type="submit">Speichern</button></form></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script>
+const PAL=['#15803d','#7c3aed','#c2410c','#0369a1','#be185d','#4d7c0f'];
+const TABS=[['home','🏠','Übersicht'],['tasks','✅','Aufgaben'],['goals','🎯','Sparziele'],['hist','📅','Verlauf'],['wins','🏆','Erfolge'],['parent','🔒','Eltern']];
+let data=null,kid='',tab='home',parentOpen=false,activePin='',pinBuf='',cmp='week';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('tz:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('tz:'+k,JSON.stringify(v))}catch(e){}}};
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function euro(n){return Number(n||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'})}
+function num(v){if(typeof v==='number')return v;let s=String(v??'').replace(/[€\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)?n:0}
+function ts(s){const m=String(s||'').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);return m?new Date(+m[3],m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime():0}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3200)}
+function kidColor(i){return PAL[i%PAL.length]}
+function kidName(id){return kids().find(c=>c['Kinder-ID']===id)?.Name||''}
+/* ---------- API über fetch (text/plain → kein CORS-Preflight) ---------- */
+const OFFLINE_MSG='Keine Verbindung 📡 – bitte gleich nochmal versuchen.';
+class ApiError extends Error{constructor(m,code){super(m);this.code=code}}
+function appKey(){try{return localStorage.getItem('tz:appkey')||''}catch(e){return ''}}
+async function api(action,...args){
+ if(typeof API_URL!=='string'||!/^https:\/\//.test(API_URL))throw new ApiError('Die API-Adresse fehlt (config.js).','CONFIG');
+ const body={action,args};const k=appKey();if(k)body.key=k;
+ let res;try{res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow',cache:'no-store'})}
+ catch(e){throw new ApiError(OFFLINE_MSG,'OFFLINE')}
+ let j;try{j=await res.json()}catch(e){throw new ApiError(res.status>=500?OFFLINE_MSG:'Der Server antwortet komisch – ist die Web-App für „Jeder“ freigegeben?','BAD')}
+ if(action==='getAppData')setOffline(res.headers&&res.headers.get('X-TZ-Offline'));
+ if(!j||!j.ok){if(j&&j.code==='APP_KEY')askKey();throw new ApiError((j&&j.error)||'Fehler',j&&j.code)}
+ return j.data}
+function run(fn,args){return api(fn,...(args||[]))}
+function setOffline(at){$('offline').hidden=!at;if(at){const d=new Date(+at);$('offlineText').textContent='Offline – du siehst den Stand von '+(isFinite(d)?d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'vorhin')+'.'}}
+function askKey(){if(!$('keyBg').hidden)return;$('keyBg').hidden=false;$('keyInput').value='';setTimeout(()=>$('keyInput').focus(),50)}
+function errText(e){const m=(e&&e.message)||String(e||'');return m&&m.length<90?m.replace(/^(Exception|Error):\s*/,''):'Das hat gerade nicht geklappt – bitte nochmal versuchen.'}
+async function call(fn,args,okText,optimistic){
+ const snap=JSON.stringify(data);if(optimistic){optimistic();render()}
+ try{const r=await run(fn,args);
+  if(r&&r.success&&r.updatedId){const j=(data.jobs||[]).find(x=>x['Erledigungs-ID']===r.updatedId);if(j)j.Status=r.newStatus;if(r.balances)data.balances=r.balances;if(r.newStatus==='Bestätigt')refreshSoon()}
+  else if(r&&typeof r==='object'&&r.children){data=r}
+  render();if(okText)toast(okText);return true}
+ catch(e){data=JSON.parse(snap);render();toast(errText(e));return false}}
+let refreshT;function refreshSoon(){clearTimeout(refreshT);refreshT=setTimeout(()=>load(true),1500)}
+function sheet(html,onOk){$('sheet').innerHTML=html;$('sheetBg').hidden=false;const prev=document.activeElement;
+ const close=()=>{$('sheetBg').hidden=true;document.removeEventListener('keydown',key);prev&&prev.focus&&prev.focus()};
+ const key=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',key);
+ $('sheet').querySelector('[data-cancel]').onclick=close;$('sheet').querySelector('[data-ok]').onclick=()=>{close();onOk()};
+ $('sheetBg').onclick=e=>{if(e.target===$('sheetBg'))close()};$('sheet').querySelector('[data-ok]').focus();return close}
+function confirmSheet(title,text,okLabel,onOk,danger){sheet(`<h2 id="sheetTitle" style="margin-top:0">${esc(title)}</h2><p class="meta">${esc(text)}</p><div class="row"><button class="btn ghost" data-cancel>Abbrechen</button><button class="btn ${danger?'danger':''}" data-ok>${esc(okLabel)}</button></div>`,onOk)}
+function go(id){const t=TABS.find(x=>x[0]===id);tab=id;$('title').textContent=t[2];TABS.forEach(([x])=>{$('p-'+x).hidden=x!==id;$('t-'+x).setAttribute('aria-selected',x===id)});render()}
+function buildTabs(){$('tabs').innerHTML=TABS.map(([id,ic,l])=>`<button class="tab" role="tab" id="t-${id}" aria-controls="p-${id}" aria-selected="${id===tab}"><span class="ic" aria-hidden="true">${ic}</span>${l}${id==='parent'?'<span class="cnt" id="pendCnt" hidden></span>':''}</button>`).join('');TABS.forEach(([id])=>$('t-'+id).onclick=()=>go(id))}
+function skeleton(){['myJobs','tasks','goals','wins'].forEach(id=>$(id).innerHTML='<div class="skel"></div>'.repeat(3));$('myJobs').setAttribute('aria-busy','true')}
+async function load(quiet){loading=true;lastLoad=Date.now();if(!quiet)skeleton();try{data=await run('getAppData',[]);if(!kids().some(c=>c['Kinder-ID']===kid))kid=store.get('kid','');if(!kids().some(c=>c['Kinder-ID']===kid))kid=kids()[0]?.['Kinder-ID']||'';render();
+ $('lastUpdate').textContent='Stand: '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}catch(e){toast(errText(e))}finally{loading=false;$('myJobs').removeAttribute('aria-busy')}}
+function kids(){return data?.children||[]}
+function renderKids(){const ks=kids();$('kids').innerHTML=ks.map((c,i)=>`<button class="kid" style="--c:${kidColor(i)}" data-id="${esc(c['Kinder-ID'])}" aria-pressed="${c['Kinder-ID']===kid}"><span class="avatar" aria-hidden="true">${esc(c.Emoji||String(c.Name||'?').charAt(0).toUpperCase())}</span>${esc(c.Name)}</button>`).join('');
+ $('kids').querySelectorAll('.kid').forEach(b=>b.onclick=()=>{kid=b.dataset.id;store.set('kid',kid);render()});
+ const i=Math.max(0,ks.findIndex(c=>c['Kinder-ID']===kid));document.documentElement.style.setProperty('--kid',kidColor(i));document.documentElement.style.setProperty('--kid-soft',`color-mix(in srgb,${kidColor(i)} 14%,var(--card))`);
+ document.querySelectorAll('.kidSel').forEach(s=>{const o=s.value;s.innerHTML=ks.map(c=>`<option value="${esc(c['Kinder-ID'])}">${esc(c.Name)}</option>`).join('');if(o)s.value=o})}
+/* Roter Zähler am Eltern-Tab: offene Meldungen aller Kinder (nur eine Zahl, keine Details). */
+function pendingCount(){return (data?.jobs||[]).filter(j=>j.type!=='booking'&&j.Status==='Offen').length}
+function renderBadge(){const b=$('pendCnt');if(!b)return;const n=pendingCount();b.hidden=!n;b.textContent=n>99?'99+':String(n);
+ $('t-parent').setAttribute('aria-label',n?`Eltern, ${n} offene Freigabe${n===1?'':'n'}`:'Eltern')}
+/* Leise Hintergrund-Aktualisierung: alle 30 s und bei Fokus/Sichtbarkeit – nicht bei offenem Dialog oder laufendem Laden. */
+let loading=false,lastLoad=0;
+function quietRefresh(){if(loading||document.hidden||!$('sheetBg').hidden||Date.now()-lastLoad<5000)return;load(true)}
+function render(){if(!data)return;renderKids();$('balance').textContent=euro(data.balances?.[kid]);
+ const st=data.achievements?.[kid]?.streak||0;$('streak').innerHTML=st>0?`<span class="fire" style="--f:${(1+Math.min(st,30)/15).toFixed(2)}" aria-hidden="true">🔥</span><span>${esc(st)} ${st===1?'Tag':'Tage'} in Folge</span>`:'';
+ const now=new Date(),key=String(now.getMonth()+1).padStart(2,'0')+'.'+now.getFullYear(),earned=data.monthlyHistory?.[key]?.[kid]?.total||0,days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+ $('forecast').textContent=`🔮 Wenn du so weitermachst: ca. ${euro(earned/now.getDate()*days)} bis Monatsende (bisher ${euro(earned)})`;
+ ({home:renderHome,tasks:renderTasks,goals:renderGoals,hist:renderHistory,wins:renderWins,parent:renderParent})[tab]();renderBadge()}
+function empty(icon,t,btn){return `<div class="card empty"><span class="big" aria-hidden="true">${icon}</span>${esc(t)}${btn?`<br><button class="btn" data-go="${btn[0]}">${esc(btn[1])}</button>`:''}</div>`}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+function statusPill(s){const c=s==='Offen'?'wait':(s==='Bestätigt'||s==='Gutgeschrieben'?'ok':'');const l={Offen:'Wartet auf Eltern',Abgelehnt:'Nicht gutgeschrieben',Buchung:'Gebucht'}[s]||s;return `<span class="pill ${c}">${esc(l)}</span>`}
+function isToday(z){return String(z||'').split(' ')[0]===data.today}
+function renderChallenge(){const c=data.challenge;if(!c){$('challenge').innerHTML='';return}const done=c.doneBy?.[kid];
+ $('challenge').innerHTML=`<div class="card chal"><div class="tag" style="color:inherit">⭐ Tages-Challenge</div><strong style="font-size:1.15rem">${esc(c.taskName)}</strong><div>${done?'Geschafft! Bonus ist schon gutgeschrieben 🎉':`Heute ${esc(euro(c.bonus))} Extra-Bonus, sobald Mama oder Papa freigeben.`}</div>${done?'':'<button class="btn" id="chalGo">Jetzt melden</button>'}</div>`;
+ if(!done)$('chalGo').onclick=()=>{const t=(data.tasks||[]).find(x=>x['Aufgaben-ID']===c.taskId);if(t)qtySheet(t)}}
+function renderHome(){renderChallenge();const l=(data.jobs||[]).filter(j=>j['Kinder-ID']===kid).slice().sort((a,b)=>ts(b.Zeitpunkt)-ts(a.Zeitpunkt)).slice(0,40);
+ $('myJobs').innerHTML=l.length?l.map(j=>{const td=isToday(j.Zeitpunkt);return `<div class="card row ${td?'today':''}"><div>${td?'<div class="tag">Heute</div>':''}<strong>${j.type==='booking'?(num(j.Betrag_EUR)<0?'➖ ':'💰 '):''}${esc(j.taskName||'Aufgabe')}</strong><div class="meta">${esc(j.Zeitpunkt)}${j.Betrag_EUR!==undefined?' · '+esc(euro(j.Betrag_EUR)):''}</div></div>${statusPill(j.Status)}</div>`}).join(''):empty('🌟','Noch nichts gemeldet. Such dir eine Aufgabe aus – jede zählt!',['tasks','Zu den Aufgaben'])}
+function favs(){return store.get('fav:'+kid,[])}
+function renderTasks(){const f=favs(),cid=data.challenge?.taskId,t=(data.tasks||[]).slice().sort((a,b)=>(f.includes(b['Aufgaben-ID'])-f.includes(a['Aufgaben-ID'])));
+ $('tasks').innerHTML=t.length?t.map((x,i)=>{const fav=f.includes(x['Aufgaben-ID']);return `<div class="taskwrap">${x['Aufgaben-ID']===cid?'<span class="star">⭐ Challenge</span>':''}<button class="card task" data-i="${i}" aria-label="${esc(x.Aufgabe)}, ${esc(euro(x.Betrag_EUR))}${parentOpen?', löschen':', melden'}"><span>${esc(x.Aufgabe)}</span><span class="meta">${esc(euro(x.Betrag_EUR))}</span>${parentOpen?'<span class="pill">Löschen</span>':''}</button>${parentOpen?'':`<button class="fav" data-f="${i}" aria-pressed="${fav}" aria-label="${esc(x.Aufgabe)} ${fav?'nicht mehr anpinnen':'anpinnen'}">${fav?'★':'☆'}</button>`}</div>`}).join(''):empty('🧹','Gerade gibt es keine Aufgaben. Frag Mama oder Papa nach neuen Ideen!');
+ $('tasks').querySelectorAll('.task').forEach(b=>b.onclick=()=>{const x=t[b.dataset.i];parentOpen?confirmSheet('Aufgabe löschen?',`„${x.Aufgabe}“ wird entfernt.`,'Löschen',()=>call('parentDeleteTask',[activePin,x['Aufgaben-ID']],'Aufgabe gelöscht',()=>data.tasks=data.tasks.filter(y=>y!==x)),true):qtySheet(x)});
+ $('tasks').querySelectorAll('.fav').forEach(b=>b.onclick=()=>{const id=t[b.dataset.f]['Aufgaben-ID'],l=favs();store.set('fav:'+kid,l.includes(id)?l.filter(y=>y!==id):[id,...l]);renderTasks();$('tasks').querySelector(`[data-f]`)?.focus()})}
+function qtySheet(x){let q=1;sheet(`<h2 id="sheetTitle" style="margin-top:0">${esc(x.Aufgabe)}</h2><p class="meta">${esc(euro(x.Betrag_EUR))} pro Mal</p><div class="qty"><button class="btn ghost" id="qm" aria-label="Weniger">−</button><output id="qv" aria-live="polite" aria-label="Anzahl">1</output><button class="btn ghost" id="qp" aria-label="Mehr">+</button></div><div class="row"><button class="btn ghost" data-cancel>Abbrechen</button><button class="btn" data-ok>Melden</button></div>`,()=>{
+  const id='tmp'+Date.now(),z=data.serverTime||'';call('submitTaskMulti',[kid,x['Aufgaben-ID'],q],`Super! ${q}× „${x.Aufgabe}“ gemeldet 🎉`,()=>{for(let i=0;i<q;i++)(data.jobs=data.jobs||[]).push({'Erledigungs-ID':id+i,'Kinder-ID':kid,taskName:x.Aufgabe,Status:'Offen',Zeitpunkt:data.today?data.today+' '+new Date().toTimeString().slice(0,8):z,Betrag_EUR:x.Betrag_EUR,type:'job'})})});
+ const u=()=>$('qv').textContent=q;$('qm').onclick=()=>{q=Math.max(1,q-1);u()};$('qp').onclick=()=>{q=Math.min(20,q+1);u()}}
+function renderGoals(){const g=(data.goals||[]).filter(x=>x['Kinder-ID']===kid),cur=data.balances?.[kid]||0;
+ $('goals').innerHTML=g.length?g.map(x=>{const t=num(x.Zielbetrag_EUR)||1,p=Math.max(0,Math.min(100,Math.round(cur/t*100)));return `<div class="card row" style="justify-content:flex-start"><div class="ring" style="--p:${p}" role="img" aria-label="${p} Prozent geschafft"><span>${p}%</span></div><div><strong>${esc(x.Name)}</strong><div class="meta">${esc(euro(cur))} von ${esc(euro(t))}<br>${p>=100?'Geschafft! 🎉':'Noch '+esc(euro(t-cur))}</div></div></div>`}).join(''):empty('🎯','Was wünschst du dir? Trag oben dein erstes Sparziel ein!')}
+function monthsBack(n){const out=[],d=new Date();d.setDate(1);for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push([String(x.getMonth()+1).padStart(2,'0')+'.'+x.getFullYear(),x.toLocaleDateString('de-DE',{month:'short'})])}return out}
+function renderHistory(){const mh=data.monthlyHistory||{},s=$('histMonth'),o=s.value;
+ const ms=monthsBack(6).map(([k,l])=>[k,l,mh[k]?.[kid]?.total||0]),max=Math.max(1,...ms.map(m=>Math.abs(m[2])));
+ $('chart').innerHTML=ms.map(([k,l,v])=>`<div class="bar" role="img" aria-label="${esc(l)}: ${esc(euro(v))}"><b>${v?esc(Math.round(v)+' €'):''}</b><i style="height:${Math.round(Math.abs(v)/max*120)}px"></i>${esc(l)}</div>`).join('');
+ const keys=Object.keys(mh).sort((a,b)=>a.split('.').reverse().join()<b.split('.').reverse().join()?1:-1);s.innerHTML=keys.map(m=>`<option>${esc(m)}</option>`).join('');if(o&&mh[o])s.value=o;
+ const cd=mh[s.value]?.[kid];$('history').innerHTML=cd&&(cd.items||[]).length?`<div class="card row"><strong>${esc(s.value)}</strong><strong style="color:var(--kid)">${esc(euro(cd.total))}</strong></div>`+cd.items.map(i=>`<div class="card row"><span>${esc(i.text)}<span class="meta" style="display:block">${esc(i.time)}</span></span><span class="meta">${esc(euro(i.amount))}</span></div>`).join(''):empty('📅','Für diesen Monat gibt es noch keine Einträge. Das ändert sich mit deiner ersten Aufgabe!')}
+function renderWins(){const a=data.achievements?.[kid]||{},b=[];
+ if(a.streak>0)b.push(`<div class="card badge"><span class="ic fire" style="--f:${(1+Math.min(a.streak,30)/15).toFixed(2)}" aria-hidden="true">🔥</span><div><strong>${esc(a.streak)} Tage in Folge</strong><div class="meta">Stark drangeblieben!</div></div></div>`);
+ (data.competition?.badges?.[kid]||[]).forEach(x=>b.push(`<div class="card badge"><span class="ic" aria-hidden="true">${esc(x.icon)}</span><div><strong>${esc(x.title)}</strong><div class="meta">${esc(x.text)}</div></div></div>`));
+ if(a.bestDay?.amount>0)b.push(`<div class="card badge"><span class="ic" aria-hidden="true">🌟</span><div><strong>Bester Tag: ${esc(euro(a.bestDay.amount))}</strong><div class="meta">${esc(a.bestDay.date)}</div></div></div>`);
+ (a.topTasks||[]).slice(0,6).forEach(t=>b.push(`<div class="card badge"><span class="ic" aria-hidden="true">${t.count>=10?'🥇':t.count>=5?'🥈':'✅'}</span><div><strong>${esc(t.name)}</strong><div class="meta">${esc(t.count)}× diesen Monat${t.count<5?` · noch ${5-t.count}× bis 🥈`:t.count<10?` · noch ${10-t.count}× bis 🥇`:''}</div></div></div>`));
+ $('wins').innerHTML=b.length?b.join(''):empty('🚀','Jede erledigte Aufgabe bringt dich hier weiter. Los geht’s!',['tasks','Aufgabe aussuchen']);
+ $('cmpWeek').setAttribute('aria-pressed',cmp==='week');$('cmpMonth').setAttribute('aria-pressed',cmp==='month');
+ const p=data.competition?.[cmp],ls=p?.leaders||[];
+ $('competition').innerHTML=ls.length?ls.slice(0,8).map(l=>`<div class="card row"><span>${l.kids.includes(kid)?'🏅 ':''}${esc(l.text)}</span></div>`).join('')+`<p class="meta">Jede Aufgabe zählt – morgen kann jeder vorne liegen.</p>`:empty('🏁',cmp==='week'?'Diese Woche ist noch alles offen. Wer fängt an?':'Der Monat ist noch frisch – alles ist möglich!')}
+function renderParent(){$('login').hidden=parentOpen;$('parentPanel').hidden=!parentOpen;if(!parentOpen)return;
+ const p=(data.jobs||[]).filter(j=>j.Status==='Offen').sort((a,b)=>ts(a.Zeitpunkt)-ts(b.Zeitpunkt));$('approveAll').hidden=p.length<2;$('approveAll').textContent=`Alle freigeben (${p.length})`;
+ $('pending').innerHTML=p.length?p.map((j,i)=>`<div class="card ${isToday(j.Zeitpunkt)?'today':''}"><strong>${esc(j.taskName||'Aufgabe')}</strong> <span class="meta">${esc(euro(j.Betrag_EUR))}</span><div class="meta">${esc(kidName(j['Kinder-ID']))} · ${esc(j.Zeitpunkt)}</div><div class="row" style="margin-top:var(--s3)"><button class="btn ghost" data-no="${i}" style="flex:1">Nicht jetzt</button><button class="btn" data-ok="${i}" style="flex:1">Gutschreiben</button></div></div>`).join(''):empty('👍','Alles erledigt – nichts offen.');
+ const set=(j,s)=>()=>{j.Status=s;if(s==='Bestätigt')data.balances[j['Kinder-ID']]=(data.balances[j['Kinder-ID']]||0)+num(j.Betrag_EUR)};
+ $('pending').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const j=p[b.dataset.ok];call('parentApprove',[activePin,j['Erledigungs-ID']],'Gutgeschrieben ✓',set(j,'Bestätigt'))});
+ $('pending').querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{const j=p[b.dataset.no];confirmSheet('Nicht gutschreiben?','Die Meldung wird abgelehnt. Vielleicht kurz mit dem Kind sprechen.','Ablehnen',()=>call('parentReject',[activePin,j['Erledigungs-ID']],'Abgelehnt',set(j,'Abgelehnt')),true)});
+ $('approveAll').onclick=()=>{const sum=p.reduce((s,j)=>s+num(j.Betrag_EUR),0);confirmSheet(`${p.length} Meldungen freigeben?`,`Zusammen ${euro(sum)}.`,'Alle freigeben',()=>call('parentApproveAll',[activePin,p.map(j=>j['Erledigungs-ID'])],`${p.length} Meldungen gutgeschrieben ✓`,()=>p.forEach(j=>set(j,'Bestätigt')())))};
+ settlePreview()}
+function settleMax(){const c=$('settleChild').value,bal=data.balances?.[c]||0,u=$('settleUntil').value;if(!u)return {bal,max:bal};
+ const [y,m,d]=u.split('-').map(Number),end=new Date(y,m-1,d,23,59,59,999).getTime();
+ const cr=(data.jobs||[]).filter(j=>j['Kinder-ID']===c&&(j.type==='booking'||j.Status==='Bestätigt')&&ts(j.Zeitpunkt)<=end).reduce((s,j)=>s+num(j.Betrag_EUR),0);
+ return {bal,max:Math.max(0,Math.min(bal,Math.round((cr-(data.settled?.[c]||0))*100)/100))}}
+function settlePreview(){if(!data)return;const {bal,max}=settleMax(),raw=$('settleAmount').value.trim(),a=raw?num(raw):max,ok=a>0&&a<=max+0.001;
+ $('settlePreview').textContent=max<=0?($('settleUntil').value?'Bis zu diesem Datum ist nichts offen.':'Gerade ist kein Guthaben offen.'):ok?`Du zahlst ${euro(a)} aus. Danach bleibt ${euro(bal-a)}.`:`Bitte höchstens ${euro(max)} eingeben.`;
+ $('settleBtn').disabled=!ok||max<=0}
+['settleChild','settleAmount','settleUntil'].forEach(id=>$(id).addEventListener('input',settlePreview));
+function dots(){$('dots').innerHTML=Array.from({length:Math.max(4,pinBuf.length)},(_,i)=>`<i class="${i<pinBuf.length?'on':''}"></i>`).join('');$('pinLive').textContent=pinBuf.length+' Ziffern eingegeben'}
+function buildKeypad(){const k=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];$('keypad').innerHTML=k.map(x=>`<button type="button" data-k="${x}" aria-label="${x==='⌫'?'Löschen':x==='OK'?'Bestätigen':x}">${x}</button>`).join('');
+ $('keypad').onclick=e=>{const x=e.target.closest('button')?.dataset.k;if(!x)return;if(x==='⌫')pinBuf=pinBuf.slice(0,-1);else if(x==='OK')login();else if(pinBuf.length<8)pinBuf+=x;dots()};dots()}
+document.addEventListener('keydown',e=>{if(tab!=='parent'||parentOpen||!$('sheetBg').hidden||e.target.matches('input'))return;if(/^\d$/.test(e.key)&&pinBuf.length<8)pinBuf+=e.key;else if(e.key==='Backspace')pinBuf=pinBuf.slice(0,-1);else if(e.key==='Enter')login();else return;dots()});
+async function login(){if(!pinBuf)return toast('Bitte PIN eingeben');try{await run('verifyPin',[pinBuf]);parentOpen=true;activePin=pinBuf;pinBuf='';dots();render();toast('Elternbereich geöffnet')}catch(e){pinBuf='';dots();toast(/Versuche/.test(errText(e))?errText(e):'Die PIN passt leider nicht.')}}
+function form(id,fn){$(id).onsubmit=e=>{e.preventDefault();fn(e.target)}}
+form('goalForm',f=>{const n=$('goalName').value.trim(),a=num($('goalAmount').value);if(!(a>0))return toast('Bitte einen Betrag über 0 eingeben');call('childAddGoal',[kid,n,a],'Sparziel gespeichert 🎯',()=>(data.goals=data.goals||[]).push({'Kinder-ID':kid,Name:n,Zielbetrag_EUR:a})).then(ok=>ok&&f.reset())});
+form('taskForm',f=>{const n=$('taskName').value.trim(),a=num($('taskAmount').value);call('parentAddTask',[activePin,n,a,'fest'],'Aufgabe erstellt',()=>(data.tasks=data.tasks||[]).push({Aufgabe:n,Betrag_EUR:a})).then(ok=>ok&&f.reset())});
+form('bookForm',f=>call('parentBook',[activePin,$('bookChild').value,num($('bookAmount').value),$('bookDescription').value],'Gebucht').then(ok=>ok&&f.reset()));
+form('settleForm',()=>{const c=$('settleChild').value,{bal,max}=settleMax(),raw=$('settleAmount').value.trim(),a=raw?num(raw):max,u=$('settleUntil').value;if(!(a>0&&a<=max+0.001))return settlePreview();
+ confirmSheet('Auszahlen?',`${kidName(c)}: Du zahlst ${euro(a)} aus. Danach bleibt ${euro(bal-a)}.`,'Auszahlen',()=>call('parentSettleChild',[activePin,c,$('settleNote').value,raw?a:'',u],'Ausgezahlt 💶').then(ok=>{if(ok){$('settleAmount').value='';$('settleUntil').value='';$('settleNote').value='';settlePreview()}}))});
+form('pinForm',async f=>{const np=$('newPin').value;try{await run('changePin',[activePin,np]);activePin=np;f.reset();toast('PIN geändert')}catch(e){toast(errText(e))}});
+$('logout').onclick=()=>{parentOpen=false;activePin='';render();toast('Abgemeldet')};
+$('histMonth').onchange=()=>renderHistory();
+$('cmpWeek').onclick=()=>{cmp='week';renderWins()};$('cmpMonth').onclick=()=>{cmp='month';renderWins()};
+$('keyForm').onsubmit=e=>{e.preventDefault();const v=$('keyInput').value.trim();if(!v)return;try{localStorage.setItem('tz:appkey',v)}catch(x){}$('keyBg').hidden=true;toast('Gespeichert 🔑');load()};
+(()=>{const m=location.hash.match(/^#key=(.+)$/);if(m){try{localStorage.setItem('tz:appkey',decodeURIComponent(m[1]))}catch(x){}history.replaceState(null,'',location.pathname+location.search)}})();
+addEventListener('online',()=>{toast('Wieder online ✓');load(true)});addEventListener('offline',()=>toast('Du bist offline 📡'));
+if(navigator.serviceWorker&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(quietRefresh,30000);addEventListener('focus',quietRefresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)quietRefresh()});
+buildTabs();buildKeypad();load();
+</script>
+</body>
+</html>
