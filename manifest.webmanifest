@@ -1,18 +1,17 @@
 {
   "name": "Taschengeld-Zentrale",
   "short_name": "Taschengeld",
-  "description": "Aufgaben, Taschengeld und Sparziele für die Familie. Daten bleiben auf dem Gerät oder in der eigenen Cloud.",
+  "description": "Aufgaben erledigen, Taschengeld sammeln, Sparziele erreichen.",
   "lang": "de",
-  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f3ecdf",
-  "theme_color": "#0e7a45",
+  "background_color": "#f1f5f9",
+  "theme_color": "#16a34a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
